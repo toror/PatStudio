@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PAT Studio — Free .PAT Pattern Generator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <rect x="3" y="3" width="18" height="18" rx="3" />
+          <line x1="3" y1="9" x2="21" y2="9" />
+          <line x1="3" y1="15" x2="21" y2="15" />
+          <line x1="9" y1="3" x2="9" y2="9" />
+          <line x1="15" y1="9" x2="15" y2="15" />
+          <line x1="9" y1="15" x2="9" y2="21" />
+        </svg>
+      </div>
+      <div>
+        <h1>PAT Studio <span>.PAT</span></h1>
+        <p>Free visual hatch pattern designer for AutoCAD &amp; Revit</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button id="btnResetView" class="btn btn-secondary" title="Center view and reset zoom">
+        Center
+      </button>
+      <button id="btnClear" class="btn btn-danger-ghost" title="Clear entire canvas">
+        Clear
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+
+    <!-- Left Panel: Drawing Tools -->
+    <aside class="toolbar" aria-label="Drawing tools">
+      <div class="toolbar-section">
+        <span class="section-label">Tools</span>
+
+        <button class="tool-btn active" data-tool="line" title="Single line (Key L)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="5" y1="19" x2="19" y2="5" />
+            <circle cx="5" cy="19" r="2" fill="currentColor" />
+            <circle cx="19" cy="5" r="2" fill="currentColor" />
+          </svg>
+          <span>Line</span>
+          <kbd>L</kbd>
+        </button>
+
+        <button class="tool-btn" data-tool="polyline" title="Continuous polyline (Key P / Enter or Esc to finish)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="4 18 9 7 15 15 20 5" />
+            <circle cx="4" cy="18" r="1.8" fill="currentColor" />
+            <circle cx="9" cy="7" r="1.8" fill="currentColor" />
+            <circle cx="15" cy="15" r="1.8" fill="currentColor" />
+            <circle cx="20" cy="5" r="1.8" fill="currentColor" />
+          </svg>
+          <span>Polyline</span>
+          <kbd>P</kbd>
+        </button>
+
+        <button class="tool-btn" data-tool="rect" title="Rectangle (Key R)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="4" y="5" width="16" height="14" rx="1" />
+          </svg>
+          <span>Rectangle</span>
+          <kbd>R</kbd>
+        </button>
+
+        <button class="tool-btn" data-tool="octagon" title="Octagonal ring / CAD circle (Key O)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="8 3 16 3 21 8 21 16 16 21 8 21 3 16 3 8" />
+          </svg>
+          <span>Oct. Ring</span>
+          <kbd>O</kbd>
+        </button>
+
+        <button class="tool-btn" data-tool="erase" title="Click a segment to erase it (Key E)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 20H7L3 16c-.6-.6-.6-1.5 0-2.1l10-10c.6-.6 1.5-.6 2.1 0l6 6c.6.6.6 1.5 0 2.1L13 20" />
+            <line x1="9" y1="10" x2="15" y2="16" />
+          </svg>
+          <span>Erase</span>
+          <kbd>E</kbd>
+        </button>
+
+        <button id="btnUndo" class="tool-btn" type="button" title="Undo last action (Key Z)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 7v6h6" />
+            <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13" />
+          </svg>
+          <span>Undo</span>
+          <kbd>Z</kbd>
+        </button>
+      </div>
+
+      <div class="toolbar-divider"></div>
+
+      <div class="toolbar-section">
+        <span class="section-label">Base Grid</span>
+        <label class="field-compact">
+          <span>Subdivisions</span>
+          <select id="gridSubdivisions">
+            <option value="4">4 × 4</option>
+            <option value="8">8 × 8</option>
+            <option value="10" selected>10 × 10</option>
+            <option value="12">12 × 12</option>
+            <option value="16">16 × 16</option>
+            <option value="20">20 × 20</option>
+          </select>
+        </label>
+
+        <label class="checkbox-compact">
+          <input type="checkbox" id="snapToggle" checked />
+          <span>Snap to grid</span>
+        </label>
+      </div>
+    </aside>
+
+    <!-- Center: Interactive CAD Canvas -->
+    <section class="canvas-stage">
+      <div class="canvas-hud-top">
+        <div class="view-modes" role="group" aria-label="View mode">
+          <button class="view-btn" data-tiles="1">1×1 Cell</button>
+          <button class="view-btn active" data-tiles="3">3×3 Repeat</button>
+          <button class="view-btn" data-tiles="5">5×5 Tile</button>
+        </div>
+        <div class="coords-badge" id="coordsReadout">X: 0.00 | Y: 0.00</div>
+      </div>
+
+      <div class="canvas-wrapper" id="canvasWrapper">
+        <canvas id="hatchCanvas"></canvas>
+      </div>
+
+      <div class="canvas-hud-bottom">
+        <span id="statusHint">Click inside the blue cell to start a line (Scroll: zoom | Middle-click: pan).</span>
+        <span id="segmentCount">0 segments</span>
+      </div>
+    </section>
+
+    <!-- Right Panel: Export Settings & .PAT Code -->
+    <aside class="inspector">
+      <div class="inspector-card">
+        <h2>Export Settings</h2>
+
+        <div class="form-group">
+          <label for="patternName">Pattern name (no spaces)</label>
+          <input type="text" id="patternName" value="CHAINMAIL_RINGS" maxlength="31" placeholder="E.G. MY_PATTERN" />
+        </div>
+
+        <div class="form-group">
+          <label for="patternDesc">Short description</label>
+          <input type="text" id="patternDesc" value="Interlocking octagonal chainmail pattern" maxlength="80" />
+        </div>
+
+        <div class="form-group">
+          <label for="targetSoftware">Target format</label>
+          <select id="targetSoftware">
+            <option value="MODEL" selected>Revit (Model)</option>
+            <option value="DRAFTING">Revit (Drafting)</option>
+            <option value="AUTOCAD">Standard AutoCAD</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="inspector-card code-card">
+        <div class="code-header">
+          <h3>Generated .PAT Code</h3>
+          <span class="line-badge" id="patLineCount">0 lines</span>
+        </div>
+
+        <textarea id="patOutput" readonly spellcheck="false" aria-label="Generated PAT code"></textarea>
+
+        <div class="export-actions">
+          <button id="btnCopy" class="btn btn-secondary">Copy Code</button>
+          <button id="btnDownload" class="btn btn-primary">Download .PAT</button>
+        </div>
+        <div id="toastMsg" class="toast" role="status" aria-live="polite"></div>
+      </div>
+    </aside>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

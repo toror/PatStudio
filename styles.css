@@ -62,6 +62,8 @@ body {
   align-items: center;
   justify-content: center;
   color: #ffffff;
+  font-weight: 800;
+  font-size: 0.8rem;
   flex-shrink: 0;
 }
 
@@ -92,10 +94,10 @@ body {
 .topbar-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
-/* Main workspace layout */
+/* Main Workspace */
 .workspace {
   flex: 1;
   display: grid;
@@ -104,7 +106,7 @@ body {
   overflow: hidden;
 }
 
-/* Form controls & buttons */
+/* Form Controls & Buttons */
 select,
 input[type="text"],
 input[type="number"] {
@@ -274,7 +276,7 @@ input[type="number"]:focus {
   flex-shrink: 0;
 }
 
-/* Center: Interactive Canvas */
+/* Center Canvas */
 .canvas-stage {
   background-color: #0b1120;
   display: flex;
@@ -468,4 +470,53 @@ input[type="number"]:focus {
 
 .toast.show {
   opacity: 1;
+}
+
+/* Delta Monitor */
+.delta-monitor {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.delta-item {
+  background-color: #020617;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.delta-label {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.delta-item strong {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: #38bdf8;
+}
+
+.delta-status {
+  font-size: 0.72rem;
+  padding: 5px 8px;
+  border-radius: var(--radius-sm);
+  background-color: rgba(148, 163, 184, 0.1);
+  color: var(--text-secondary);
+}
+
+.delta-status.ok {
+  background-color: rgba(16, 185, 129, 0.14);
+  color: #34d399;
+}
+
+.delta-status.warn {
+  background-color: rgba(239, 68, 68, 0.14);
+  color: #f87171;
 }

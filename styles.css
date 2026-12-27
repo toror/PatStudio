@@ -176,45 +176,48 @@ input[type="number"]:focus {
 .toolbar {
   background-color: var(--bg-panel);
   border-right: 1px solid var(--border-subtle);
-  padding: 12px;
+  padding: 8px 10px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  justify-content: space-between;
+  gap: 4px;
+  height: 100%;
   overflow-y: auto;
 }
 
 .toolbar-section {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 2px;
 }
 
 .section-label {
-  font-size: 0.68rem;
+  font-size: 0.62rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--text-muted);
-  padding: 2px 4px;
+  padding: 1px 4px;
 }
 
 .toolbar-divider {
   height: 1px;
   background-color: var(--border-subtle);
   margin: 2px 0;
+  flex-shrink: 0;
 }
 
 .tool-btn {
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 7px 10px;
+  gap: 6px;
+  padding: 3px 8px;
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
   background-color: transparent;
   color: var(--text-secondary);
-  font-size: 0.82rem;
+  font-size: 0.76rem;
   font-family: inherit;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -240,11 +243,11 @@ input[type="number"]:focus {
 .tool-btn kbd {
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.62rem;
   color: var(--text-muted);
   background-color: var(--bg-app);
   border: 1px solid var(--border-subtle);
-  padding: 1px 5px;
+  padding: 0px 4px;
   border-radius: 3px;
   flex-shrink: 0;
 }
@@ -252,26 +255,30 @@ input[type="number"]:focus {
 .field-compact {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 4px 2px;
-  font-size: 0.76rem;
+  gap: 1px;
+  padding: 1px 2px;
+  font-size: 0.7rem;
   color: var(--text-secondary);
+}
+
+.field-compact input[type="range"] {
+  height: 14px;
 }
 
 .checkbox-compact {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 4px 2px;
-  font-size: 0.8rem;
+  gap: 6px;
+  padding: 2px;
+  font-size: 0.74rem;
   color: var(--text-secondary);
   cursor: pointer;
 }
 
 .checkbox-compact input[type="checkbox"] {
   accent-color: var(--accent);
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
   cursor: pointer;
   flex-shrink: 0;
 }
@@ -519,4 +526,99 @@ input[type="number"]:focus {
 .delta-status.warn {
   background-color: rgba(239, 68, 68, 0.14);
   color: #f87171;
+}
+
+/* =========================================================================
+   RESPONSIVE DESIGN (Tablets & Celulares)
+   ========================================================================= */
+@media (max-width: 900px) {
+  body {
+    height: auto;
+    min-height: 100vh;
+    overflow-y: auto;
+  }
+
+  .topbar {
+    height: auto;
+    padding: 10px 14px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .brand p {
+    display: none;
+  }
+
+  .workspace {
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+    min-height: auto;
+  }
+
+  /* 1. Canvas primero y a pantalla completa */
+  .canvas-stage {
+    order: 1;
+    height: 60vh;
+    min-height: 360px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .canvas-hud-top {
+    padding: 6px 10px;
+    height: auto;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .canvas-hud-bottom {
+    height: auto;
+    padding: 6px 10px;
+    flex-wrap: wrap;
+    font-size: 0.7rem;
+  }
+
+  /* 2. Barra de herramientas debajo del canvas en 2 columnas */
+  .toolbar {
+    order: 2;
+    border-right: none;
+    border-bottom: 1px solid var(--border-subtle);
+    height: auto;
+    overflow-y: visible;
+    padding: 12px;
+    gap: 12px;
+  }
+
+  .toolbar-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .toolbar-section .section-label,
+  .toolbar-section #btnLoadRefImage,
+  .toolbar-section .form-row {
+    grid-column: 1 / -1;
+  }
+
+  .tool-btn {
+    padding: 8px 10px;
+    font-size: 0.8rem;
+  }
+
+  .tool-btn kbd {
+    display: none; /* Oculta atajos de teclado en celular */
+  }
+
+  /* 3. Panel de exportación al final */
+  .inspector {
+    order: 3;
+    border-left: none;
+    overflow-y: visible;
+    padding: 12px;
+  }
+
+  .code-card {
+    min-height: 260px;
+  }
 }

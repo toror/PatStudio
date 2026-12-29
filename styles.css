@@ -24,6 +24,13 @@
   padding: 0;
 }
 
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
 body {
   font-family: var(--font-sans);
   background-color: var(--bg-app);
@@ -51,6 +58,7 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
 }
 
 .brand-icon {
@@ -104,6 +112,7 @@ body {
   grid-template-columns: 230px 1fr 310px;
   min-height: 0;
   overflow: hidden;
+  width: 100%;
 }
 
 /* Form Controls & Buttons */
@@ -120,6 +129,7 @@ input[type="number"] {
   outline: none;
   transition: border-color 0.15s ease;
   width: 100%;
+  min-width: 0;
 }
 
 select:focus,
@@ -189,6 +199,7 @@ input[type="number"]:focus {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
 }
 
 .section-label {
@@ -222,10 +233,13 @@ input[type="number"]:focus {
   cursor: pointer;
   transition: all 0.15s ease;
   text-align: left;
+  min-width: 0;
 }
 
 .tool-btn span {
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .tool-btn:hover {
@@ -259,10 +273,12 @@ input[type="number"]:focus {
   padding: 1px 2px;
   font-size: 0.7rem;
   color: var(--text-secondary);
+  min-width: 0;
 }
 
 .field-compact input[type="range"] {
   height: 14px;
+  width: 100%;
 }
 
 .checkbox-compact {
@@ -294,11 +310,13 @@ input[type="number"]:focus {
 }
 
 .canvas-hud-top {
-  height: 44px;
-  padding: 0 16px;
+  min-height: 44px;
+  height: auto;
+  padding: 4px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   border-bottom: 1px solid rgba(51, 65, 85, 0.5);
   background-color: rgba(15, 23, 42, 0.75);
   flex-shrink: 0;
@@ -311,6 +329,7 @@ input[type="number"]:focus {
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-subtle);
   gap: 2px;
+  max-width: 100%;
 }
 
 .view-btn {
@@ -324,6 +343,7 @@ input[type="number"]:focus {
   border-radius: 4px;
   cursor: pointer;
   transition: all 0.15s ease;
+  white-space: nowrap;
 }
 
 .view-btn:hover {
@@ -335,6 +355,48 @@ input[type="number"]:focus {
   color: #ffffff;
 }
 
+/* Segments / Sides Stepper */
+.segments-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 2px 6px;
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+.segments-stepper strong {
+  font-family: var(--font-mono);
+  color: #38bdf8;
+  min-width: 18px;
+  text-align: center;
+}
+
+.stepper-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-input);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stepper-btn:active {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
 .coords-badge {
   font-family: var(--font-mono);
   font-size: 0.75rem;
@@ -343,12 +405,14 @@ input[type="number"]:focus {
   border: 1px solid var(--border-subtle);
   padding: 4px 10px;
   border-radius: var(--radius-sm);
+  white-space: nowrap;
 }
 
 .canvas-wrapper {
   flex: 1;
   position: relative;
   min-height: 0;
+  width: 100%;
   overflow: hidden;
   cursor: crosshair;
 }
@@ -371,12 +435,23 @@ input[type="number"]:focus {
   border-top: 1px solid rgba(51, 65, 85, 0.5);
   background-color: rgba(15, 23, 42, 0.85);
   flex-shrink: 0;
+  overflow: hidden;
+  width: 100%;
+}
+
+#statusHint {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  flex: 1;
 }
 
 #segmentCount {
   font-family: var(--font-mono);
   color: var(--text-muted);
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 /* Right Inspector Panel */
@@ -388,6 +463,7 @@ input[type="number"]:focus {
   flex-direction: column;
   gap: 12px;
   overflow-y: auto;
+  min-width: 0;
 }
 
 .inspector-card {
@@ -398,6 +474,7 @@ input[type="number"]:focus {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  min-width: 0;
 }
 
 .inspector-card h2,
@@ -411,6 +488,7 @@ input[type="number"]:focus {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
 }
 
 .form-group label {
@@ -422,6 +500,7 @@ input[type="number"]:focus {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
+  min-width: 0;
 }
 
 .code-card {
@@ -495,6 +574,7 @@ input[type="number"]:focus {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
 }
 
 .delta-label {
@@ -532,6 +612,13 @@ input[type="number"]:focus {
    RESPONSIVE DESIGN (Tablets & Celulares)
    ========================================================================= */
 @media (max-width: 900px) {
+  html,
+  body {
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: hidden;
+  }
+
   body {
     height: auto;
     min-height: 100vh;
@@ -539,8 +626,10 @@ input[type="number"]:focus {
   }
 
   .topbar {
+    width: 100%;
+    max-width: 100%;
     height: auto;
-    padding: 10px 14px;
+    padding: 10px 12px;
     flex-wrap: wrap;
     gap: 8px;
   }
@@ -552,35 +641,56 @@ input[type="number"]:focus {
   .workspace {
     display: flex;
     flex-direction: column;
-    overflow: visible;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    overflow-y: visible;
     min-height: auto;
   }
 
-  /* 1. Canvas primero y a pantalla completa */
+  /* 1. Canvas primero y a ancho completo */
   .canvas-stage {
     order: 1;
+    width: 100%;
+    max-width: 100%;
     height: 60vh;
-    min-height: 360px;
+    min-height: 340px;
     border-bottom: 1px solid var(--border-subtle);
   }
 
   .canvas-hud-top {
+    width: 100%;
+    max-width: 100%;
     padding: 6px 10px;
     height: auto;
     flex-wrap: wrap;
+    justify-content: center;
     gap: 6px;
   }
 
+  .view-modes {
+    flex-wrap: nowrap;
+  }
+
+  .view-btn {
+    padding: 4px 8px;
+    font-size: 0.72rem;
+  }
+
   .canvas-hud-bottom {
-    height: auto;
-    padding: 6px 10px;
-    flex-wrap: wrap;
+    width: 100%;
+    max-width: 100%;
+    height: 34px;
+    padding: 0 10px;
+    flex-wrap: nowrap;
     font-size: 0.7rem;
   }
 
   /* 2. Barra de herramientas debajo del canvas en 2 columnas */
   .toolbar {
     order: 2;
+    width: 100%;
+    max-width: 100%;
     border-right: none;
     border-bottom: 1px solid var(--border-subtle);
     height: auto;
@@ -591,8 +701,9 @@ input[type="number"]:focus {
 
   .toolbar-section {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 6px;
+    width: 100%;
   }
 
   .toolbar-section .section-label,
@@ -607,12 +718,14 @@ input[type="number"]:focus {
   }
 
   .tool-btn kbd {
-    display: none; /* Oculta atajos de teclado en celular */
+    display: none;
   }
 
   /* 3. Panel de exportación al final */
   .inspector {
     order: 3;
+    width: 100%;
+    max-width: 100%;
     border-left: none;
     overflow-y: visible;
     padding: 12px;
@@ -620,5 +733,12 @@ input[type="number"]:focus {
 
   .code-card {
     min-height: 260px;
+  }
+
+  #hatchCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
   }
 }

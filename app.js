@@ -29,6 +29,11 @@
   const btnResetRefImage = document.getElementById("btnResetRefImage");
   const btnClearRefImage = document.getElementById("btnClearRefImage");
   const viewButtons = document.querySelectorAll(".view-btn");
+  const segmentsStepper = document.getElementById("segmentsStepper");
+  const stepperLabel = document.getElementById("stepperLabel");
+  const stepperValue = document.getElementById("stepperValue");
+  const btnSegMinus = document.getElementById("btnSegMinus");
+  const btnSegPlus = document.getElementById("btnSegPlus");
   const coordsReadout = document.getElementById("coordsReadout");
   const statusHint = document.getElementById("statusHint");
   const segmentCount = document.getElementById("segmentCount");
@@ -53,7 +58,6 @@
     name: "CHAINMAIL_RINGS",
     desc: "Interlocking octagonal chainmail pattern",
     segments: [
-      // First octagonal ring (bottom-left)
       { x1: 0.15, y1: 0.05, x2: 0.35, y2: 0.05 },
       { x1: 0.35, y1: 0.05, x2: 0.45, y2: 0.15 },
       { x1: 0.45, y1: 0.15, x2: 0.45, y2: 0.35 },
@@ -63,7 +67,6 @@
       { x1: 0.05, y1: 0.35, x2: 0.05, y2: 0.15 },
       { x1: 0.05, y1: 0.15, x2: 0.15, y2: 0.05 },
 
-      // Second octagonal ring (top-right)
       { x1: 0.65, y1: 0.55, x2: 0.85, y2: 0.55 },
       { x1: 0.85, y1: 0.55, x2: 0.95, y2: 0.65 },
       { x1: 0.95, y1: 0.65, x2: 0.95, y2: 0.85 },
@@ -73,7 +76,6 @@
       { x1: 0.55, y1: 0.85, x2: 0.55, y2: 0.65 },
       { x1: 0.55, y1: 0.65, x2: 0.65, y2: 0.55 },
 
-      // Interlocking diagonal links
       { x1: 0.35, y1: 0.35, x2: 0.65, y2: 0.65 },
       { x1: 0.15, y1: 0.35, x2: 0.00, y2: 0.50 },
       { x1: 1.00, y1: 0.50, x2: 0.85, y2: 0.65 },
@@ -199,9 +201,7 @@
     return Number(n.toFixed(6)).toString();
   }
 
-  // =========================================================================
-  // .PAT MATHEMATICAL EXPORT ENGINE (BASE = 100 + GCD + Extended GCD)
-  // =========================================================================
+  // .PAT Mathematical Export Engine
   function gcd(a, b) {
     a = Math.abs(Math.round(a));
     b = Math.abs(Math.round(b));
@@ -225,7 +225,6 @@
     const lenNorm = Math.hypot(dx, dy);
     if (lenNorm < 1e-6) return null;
 
-    // BASE = 100 keeps precision for 2-decimal grids; gcd simplifies the slope
     const BASE = 100;
     let ix = Math.round(dx * BASE);
     let iy = Math.round(dy * BASE);
@@ -233,7 +232,6 @@
     let origXNorm = seg.x1;
     let origYNorm = seg.y1;
 
-    // Normalize direction into [0, 180) degrees
     if (iy < 0 || (iy === 0 && ix < 0)) {
       ix = -ix;
       iy = -iy;
@@ -264,24 +262,20 @@
     } else {
       const absP = Math.abs(p);
       const bez = extendedGcd(q, absP);
-      // We need u * q - v * p = ±1 with q > 0
       const u = p > 0 ? -bez.x : bez.x;
       const v = bez.y;
 
       const ux = p / cycleNorm;
       const uy = q / cycleNorm;
 
-      // Project lattice vector (u, v) onto line direction (ux, uy) and perpendicular (-uy, ux)
       deltaX = (u * ux + v * uy) * scale;
       deltaY = (u * -uy + v * ux) * scale;
 
-      // If perpendicular offset is negative, flip BOTH deltaX and deltaY together
       if (deltaY < 0) {
         deltaX = -deltaX;
         deltaY = -deltaY;
       }
 
-      // Keep deltaX compact within [-cycleLen/2, cycleLen/2] so Revit tiles cleanly
       while (deltaX > cycleLen / 2) deltaX -= cycleLen;
       while (deltaX < -cycleLen / 2) deltaX += cycleLen;
     }
@@ -358,9 +352,45 @@
     }
   }
 
-  // =========================================================================
-  // 3-POINT ARC GEOMETRY ENGINE
-  // =========================================================================
+  // Border Clipping Engine (Liang-Barsky)
+  function clipSegmentToUnitCell(seg) {
+    let x1 = seg.x1, y1 = seg.y1;
+    let x2 = seg.x2, y2 = seg.y2;
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+
+    let t0 = 0;
+    let t1 = 1;
+
+    const p = [-dx, dx, -dy, dy];
+    const q = [x1 - 0, 1 - x1, y1 - 0, 1 - y1];
+
+    for (let i = 0; i < 4; i++) {
+      if (Math.abs(p[i]) < 1e-8) {
+        if (q[i] < 0) return null;
+      } else {
+        const t = q[i] / p[i];
+        if (p[i] < 0) {
+          if (t > t1) return null;
+          if (t > t0) t0 = t;
+        } else {
+          if (t < t0) return null;
+          if (t < t1) t1 = t;
+        }
+      }
+    }
+
+    const nx1 = Math.round((x1 + t0 * dx) * 1e5) / 1e5;
+    const ny1 = Math.round((y1 + t0 * dy) * 1e5) / 1e5;
+    const nx2 = Math.round((x1 + t1 * dx) * 1e5) / 1e5;
+    const ny2 = Math.round((y1 + t1 * dy) * 1e5) / 1e5;
+
+    if (Math.hypot(nx2 - nx1, ny2 - ny1) < 1e-5) return null;
+
+    return { x1: nx1, y1: ny1, x2: nx2, y2: ny2 };
+  }
+
+  // 3-Point Arc Geometry Engine
   function buildThreePointArc(p1, p2, p3, numSegments) {
     const count = Math.max(2, Math.min(12, Math.round(numSegments)));
     const ax = p1.x, ay = p1.y;
@@ -373,12 +403,13 @@
       for (let i = 0; i < count; i++) {
         const t1 = i / count;
         const t2 = (i + 1) / count;
-        segs.push({
-          x1: Math.round((ax + (bx - ax) * t1) * 1e5) / 1e5,
-          y1: Math.round((ay + (by - ay) * t1) * 1e5) / 1e5,
-          x2: Math.round((ax + (bx - ax) * t2) * 1e5) / 1e5,
-          y2: Math.round((ay + (by - ay) * t2) * 1e5) / 1e5
+        const clipped = clipSegmentToUnitCell({
+          x1: ax + (bx - ax) * t1,
+          y1: ay + (by - ay) * t1,
+          x2: ax + (bx - ax) * t2,
+          y2: ay + (by - ay) * t2
         });
+        if (clipped) segs.push(clipped);
       }
       return segs;
     }
@@ -412,28 +443,26 @@
     const pts = [];
     for (let i = 0; i <= count; i++) {
       const ang = ang1 + (sweep * i) / count;
-      const x = Math.round((ux + r * Math.cos(ang)) * 1e5) / 1e5;
-      const y = Math.round((uy + r * Math.sin(ang)) * 1e5) / 1e5;
-      pts.push({ x, y });
+      pts.push({
+        x: ux + r * Math.cos(ang),
+        y: uy + r * Math.sin(ang)
+      });
     }
 
     const segs = [];
     for (let i = 0; i < count; i++) {
-      if (Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y) > 1e-5) {
-        segs.push({
-          x1: pts[i].x,
-          y1: pts[i].y,
-          x2: pts[i + 1].x,
-          y2: pts[i + 1].y
-        });
-      }
+      const clipped = clipSegmentToUnitCell({
+        x1: pts[i].x,
+        y1: pts[i].y,
+        x2: pts[i + 1].x,
+        y2: pts[i + 1].y
+      });
+      if (clipped) segs.push(clipped);
     }
     return segs;
   }
 
-  // =========================================================================
-  // OFFSET, CONNECTED CHAIN & TRIM ENGINE
-  // =========================================================================
+  // Offset, Connected Chain & Trim Engine
   function pointsClose(x1, y1, x2, y2, eps = 1e-3) {
     return Math.hypot(x2 - x1, y2 - y1) <= eps;
   }
@@ -588,12 +617,9 @@
       }
     }
 
-    return offsets.map((s) => ({
-      x1: Math.max(0, Math.min(1, Math.round(s.x1 * 1e5) / 1e5)),
-      y1: Math.max(0, Math.min(1, Math.round(s.y1 * 1e5) / 1e5)),
-      x2: Math.max(0, Math.min(1, Math.round(s.x2 * 1e5) / 1e5)),
-      y2: Math.max(0, Math.min(1, Math.round(s.y2 * 1e5) / 1e5))
-    }));
+    return offsets
+      .map((s) => clipSegmentToUnitCell(s))
+      .filter(Boolean);
   }
 
   function updateOffsetPreview(rawNormPt) {
@@ -630,9 +656,7 @@
     }
   }
 
-  // =========================================================================
-  // CAMERA (ZOOM + PAN), COORDINATES & SNAPS
-  // =========================================================================
+  // Camera (Zoom + Pan), Coordinates & Snaps
   function updateViewportMetrics() {
     const rect = canvasWrapper.getBoundingClientRect();
     const minDim = Math.min(rect.width, rect.height);
@@ -810,18 +834,18 @@
     showToast(`Scaled ${Math.round(factor * 100)}%`);
   }
 
-  // =========================================================================
-  // RENDERING
-  // =========================================================================
+  // Rendering
   function render() {
     const rect = canvasWrapper.getBoundingClientRect();
     const w = rect.width;
     const h = rect.height;
     const { cellPx, originX, originY, zoom } = state.viewport;
 
-    ctx.clearRect(0, 0, w, h);
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.restore();
 
-    // 0. Reference Image
     if (state.refImage) {
       const halfTiles = Math.floor(state.tileMode / 2);
       const imgW = state.refImage.naturalWidth || state.refImage.width;
@@ -853,7 +877,6 @@
       ctx.restore();
     }
 
-    // 1. Center Cell Grid Subdivisions
     const stepPx = cellPx / state.subdivisions;
     ctx.strokeStyle = "rgba(100, 116, 139, 0.35)";
     ctx.lineWidth = 1;
@@ -868,7 +891,6 @@
     }
     ctx.stroke();
 
-    // Snap Intersection Dots
     if (state.snap && stepPx >= 8) {
       ctx.fillStyle = "rgba(148, 163, 184, 0.45)";
       for (let i = 0; i <= state.subdivisions; i++) {
@@ -878,7 +900,6 @@
       }
     }
 
-    // 2. Neighboring Tiles and Center Cell Segments
     const halfTiles = Math.floor(state.tileMode / 2);
     for (let tx = -halfTiles; tx <= halfTiles; tx++) {
       for (let ty = -halfTiles; ty <= halfTiles; ty++) {
@@ -934,7 +955,6 @@
       }
     }
 
-    // 3. Main Unit Cell Frame
     ctx.strokeStyle = "#0ea5e9";
     ctx.lineWidth = 1.8;
     ctx.strokeRect(originX, originY - cellPx, cellPx, cellPx);
@@ -947,7 +967,6 @@
     ctx.fillStyle = "rgba(148, 163, 184, 0.85)";
     ctx.fillText(`Zoom: ${Math.round(zoom * 100)}%`, 14, h - 12);
 
-    // 4. Selection Bounding Box & Scale Handles
     if (state.tool === "select" && state.selectedIndices.size > 0 && !state.isBoxSelecting) {
       const bounds = getSelectionBounds();
       if (bounds) {
@@ -970,7 +989,6 @@
       }
     }
 
-    // 5. Selection Box (Marquee)
     if (state.isBoxSelecting && state.boxStartScreen && state.boxEndScreen) {
       const bx = Math.min(state.boxStartScreen.x, state.boxEndScreen.x);
       const by = Math.min(state.boxStartScreen.y, state.boxEndScreen.y);
@@ -986,7 +1004,6 @@
       ctx.restore();
     }
 
-    // 6. Offset Live Preview
     if (state.tool === "offset" && state.offsetPreviewSegs.length > 0) {
       ctx.save();
       ctx.strokeStyle = "#10b981";
@@ -1003,7 +1020,6 @@
       ctx.restore();
     }
 
-    // 6b. Trim Live Preview
     if (state.tool === "trim" && state.trimPreviewSeg) {
       const p1 = normToScreen(state.trimPreviewSeg.x1, state.trimPreviewSeg.y1);
       const p2 = normToScreen(state.trimPreviewSeg.x2, state.trimPreviewSeg.y2);
@@ -1018,7 +1034,6 @@
       ctx.restore();
     }
 
-    // 7. Live Stroke Preview
     if (state.tool === "arc" && state.arcStep > 0 && state.startPt && state.currentPt) {
       ctx.save();
       ctx.strokeStyle = "#38bdf8";
@@ -1060,7 +1075,6 @@
       ctx.restore();
     }
 
-    // 8. CAD Snap Symbols
     if (state.currentPt && !["erase", "select", "offset", "trim"].includes(state.tool) && !state.isPanning) {
       const cp = normToScreen(state.currentPt.x, state.currentPt.y);
       if (state.snappedToVertex) {
@@ -1098,9 +1112,7 @@
     }
   }
 
-  // =========================================================================
-  // SHAPE BUILDERS & SELECTION HELPERS
-  // =========================================================================
+  // Shape Builders & Selection Helpers
   function buildRegularPolygon(p1, p2, sides) {
     const r = Math.hypot(p2.x - p1.x, p2.y - p1.y);
     if (r < 1e-4) return [];
@@ -1113,8 +1125,8 @@
     for (let i = 0; i < sides; i++) {
       const angle = rotationOffset + (i * 2 * Math.PI) / sides;
       pts.push({
-        x: Math.max(0, Math.min(1, Math.round((cx + r * Math.cos(angle)) * 1e5) / 1e5)),
-        y: Math.max(0, Math.min(1, Math.round((cy + r * Math.sin(angle)) * 1e5) / 1e5))
+        x: cx + r * Math.cos(angle),
+        y: cy + r * Math.sin(angle)
       });
     }
 
@@ -1122,9 +1134,8 @@
     for (let i = 0; i < pts.length; i++) {
       const a = pts[i];
       const b = pts[(i + 1) % pts.length];
-      if (Math.hypot(b.x - a.x, b.y - a.y) > 1e-5) {
-        segs.push({ x1: a.x, y1: a.y, x2: b.x, y2: b.y });
-      }
+      const clipped = clipSegmentToUnitCell({ x1: a.x, y1: a.y, x2: b.x, y2: b.y });
+      if (clipped) segs.push(clipped);
     }
     return segs;
   }
@@ -1219,9 +1230,7 @@
     return { sx: e.clientX - rect.left, sy: e.clientY - rect.top };
   }
 
-  // =========================================================================
-  // EVENTS
-  // =========================================================================
+  // Events
   canvas.addEventListener("contextmenu", (e) => {
     e.preventDefault();
     cancelCurrentAction();
@@ -1373,6 +1382,7 @@
     e.preventDefault();
     if (state.tool === "arc" && state.arcStep === 2) {
       state.arcSegments = Math.max(2, Math.min(12, state.arcSegments + (e.deltaY < 0 ? 1 : -1)));
+      updateStepperUI();
       updateHint();
       render();
       showToast(`Arc segments: ${state.arcSegments}`);
@@ -1380,6 +1390,7 @@
     }
     if (state.tool === "circle" && state.isDrawing) {
       state.circleSides = Math.max(3, Math.min(16, state.circleSides + (e.deltaY < 0 ? 1 : -1)));
+      updateStepperUI();
       updateHint();
       render();
       showToast(`Sides: ${state.circleSides}`);
@@ -1559,6 +1570,42 @@
 
   window.addEventListener("resize", resizeCanvas);
 
+  function updateStepperUI() {
+    if (!segmentsStepper) return;
+    const prevDisplay = segmentsStepper.style.display;
+    let nextDisplay = "none";
+
+    if (state.tool === "arc") {
+      nextDisplay = "inline-flex";
+      if (stepperLabel) stepperLabel.textContent = "Segs";
+      if (stepperValue) stepperValue.textContent = String(state.arcSegments);
+    } else if (state.tool === "circle") {
+      nextDisplay = "inline-flex";
+      if (stepperLabel) stepperLabel.textContent = "Sides";
+      if (stepperValue) stepperValue.textContent = String(state.circleSides);
+    }
+
+    segmentsStepper.style.display = nextDisplay;
+
+    if (prevDisplay !== nextDisplay) {
+      requestAnimationFrame(() => resizeCanvas());
+    }
+  }
+
+  function changeSegments(delta) {
+    if (state.tool === "arc") {
+      state.arcSegments = Math.max(2, Math.min(12, state.arcSegments + delta));
+    } else if (state.tool === "circle") {
+      state.circleSides = Math.max(3, Math.min(16, state.circleSides + delta));
+    }
+    updateStepperUI();
+    updateHint();
+    render();
+  }
+
+  if (btnSegMinus) btnSegMinus.addEventListener("click", () => changeSegments(-1));
+  if (btnSegPlus) btnSegPlus.addEventListener("click", () => changeSegments(1));
+
   function setTool(toolName) {
     state.tool = toolName;
     state.isDrawing = false;
@@ -1573,6 +1620,7 @@
     if (toolName !== "select" && toolName !== "offset") state.selectedIndices.clear();
     toolButtons.forEach((btn) => btn.classList.toggle("active", btn.dataset.tool === toolName));
     canvasWrapper.style.cursor = toolName === "erase" ? "pointer" : toolName === "select" ? "default" : "crosshair";
+    updateStepperUI();
     updateHint();
     render();
   }
@@ -1697,10 +1745,64 @@
     });
   }
 
+  // Touch Support (Mobile & Tablets) — Fixed Live Preview
+  let touchMoved = false;
+
+  function dispatchMouseFromTouch(touchEvent, mouseEventName) {
+    if (touchEvent.touches.length > 1) return;
+    const touch = touchEvent.changedTouches[0];
+    if (!touch) return;
+    const simulated = new MouseEvent(mouseEventName, {
+      bubbles: true,
+      cancelable: true,
+      view: window,
+      clientX: touch.clientX,
+      clientY: touch.clientY,
+      button: 0
+    });
+    canvas.dispatchEvent(simulated);
+  }
+
+  canvas.addEventListener("touchstart", (e) => {
+    if (e.touches.length === 1) {
+      e.preventDefault();
+      touchMoved = false;
+      dispatchMouseFromTouch(e, "mousemove");
+      dispatchMouseFromTouch(e, "mousedown");
+    }
+  }, { passive: false });
+
+  canvas.addEventListener("touchmove", (e) => {
+    if (e.touches.length === 1) {
+      e.preventDefault();
+      touchMoved = true;
+      dispatchMouseFromTouch(e, "mousemove");
+    }
+  }, { passive: false });
+
+  canvas.addEventListener("touchend", (e) => {
+    if (e.changedTouches.length === 0) return;
+    e.preventDefault();
+
+    const isDragDrawTool = ["line", "rect", "circle"].includes(state.tool);
+    if (touchMoved && isDragDrawTool && state.isDrawing) {
+      dispatchMouseFromTouch(e, "mousedown");
+    }
+
+    dispatchMouseFromTouch(e, "mouseup");
+    touchMoved = false;
+  }, { passive: false });
+
+  canvas.addEventListener("touchcancel", () => {
+    touchMoved = false;
+    window.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
+  });
+
   // Initialization
   populateGridOptions();
   state.segments = JSON.parse(JSON.stringify(INITIAL_PATTERN.segments));
   generatePatCode();
+  updateStepperUI();
   updateHint();
   resizeCanvas();
 })();
